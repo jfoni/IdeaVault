@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { ideaApi } from "../api/ideaApi";
+import { useAuth } from "../context/AuthContext";
 
 const BANNER_SLIDES = [
   {
@@ -150,6 +151,7 @@ const FOUNDER_BENEFITS = [
 ];
 
 const Home = () => {
+  const { user } = useAuth();
   const [activeSlide, setActiveSlide] = useState(0);
   const [trendingIdeas, setTrendingIdeas] = useState(FALLBACK_TRENDING_IDEAS);
 
@@ -249,7 +251,11 @@ const Home = () => {
         </div>
 
         <div className="mt-8 pt-5 border-t border-base-300 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2" role="tablist" aria-label="Banner slides">
+          <div
+            className="flex items-center gap-2"
+            role="tablist"
+            aria-label="Banner slides"
+          >
             {BANNER_SLIDES.map((slide, index) => (
               <button
                 key={slide.id}
@@ -423,10 +429,10 @@ const Home = () => {
           </div>
 
           <Link
-            to="/register"
+            to={user ? "/add-idea" : "/register"}
             className="btn btn-secondary btn-sm rounded-lg self-start sm:self-auto"
           >
-            Join Now
+            {user ? "Post Idea" : "Join Now"}
           </Link>
         </div>
 
