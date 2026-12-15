@@ -1,8 +1,17 @@
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+export function getStoredToken() {
+  return localStorage.getItem("ideavault-token") || "";
+}
+
 async function request(path, options = {}) {
+  const token = getStoredToken();
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
     ...options,
   });
   const data = await res.json().catch(() => ({}));
@@ -13,6 +22,8 @@ async function request(path, options = {}) {
 }
 
 export const ideaApi = {
+  createJwt: (payload) =>
+    request("/api/jwt", { method: "POST", body: JSON.stringify(payload) }),
   getTrending: () => request("/api/ideas/trending"),
   getAll: (params = {}) => {
     const qs = new URLSearchParams(
@@ -25,10 +36,7 @@ export const ideaApi = {
     request("/api/ideas", { method: "POST", body: JSON.stringify(payload) }),
   update: (id, payload) =>
     request(`/api/ideas/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
-  remove: (id, email) =>
-    request(`/api/ideas/${id}?email=${encodeURIComponent(email || "")}`, {
-      method: "DELETE",
-    }),
+  remove: (id) => request(`/api/ideas/${id}`, { method: "DELETE" }),
   upvote: (id) => request(`/api/ideas/${id}/upvote`, { method: "PATCH" }),
   addComment: (id, payload) =>
     request(`/api/ideas/${id}/comments`, {
@@ -40,11 +48,13 @@ export const ideaApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
-  deleteComment: (commentId, email) =>
-    request(
-      `/api/comments/${commentId}?email=${encodeURIComponent(email || "")}`,
-      { method: "DELETE" }
-    ),
-  getInteractions: (email) =>
-    request(`/api/interactions?email=${encodeURIComponent(email)}`),
+  deleteComment: (commentId) =>
+    request(`/api/comments/${commentId}`, { method: "DELETE" }),
+  getBookmarks: () => request("/api/bookmarks"),
+  toggleBookmark: (ideaId) =>
+    request("/api/bookmarks/toggle", {
+      method: "POST",
+      body: JSON.stringify({ ideaId }),
+    }),
+  getInteractions: () => request("/api/interactions"),
 };
