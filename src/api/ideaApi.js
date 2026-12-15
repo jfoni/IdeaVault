@@ -1,6 +1,4 @@
-const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000")
-  .trim()
-  .replace(/\/+$/, "");
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export function getStoredToken() {
   return localStorage.getItem("ideavault-token") || "";
@@ -8,8 +6,7 @@ export function getStoredToken() {
 
 async function request(path, options = {}) {
   const token = getStoredToken();
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const res = await fetch(`${BASE_URL}${cleanPath}`, {
+  const res = await fetch(`${BASE_URL}${path}`, {
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
