@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { ideaApi } from "../api/ideaApi";
 
 const BANNER_SLIDES = [
   {
@@ -52,7 +53,7 @@ const BANNER_SLIDES = [
   },
 ];
 
-const TRENDING_IDEAS = [
+const FALLBACK_TRENDING_IDEAS = [
   {
     _id: "idea-101",
     title: "Quick Morning Check-In for Teams",
@@ -150,8 +151,28 @@ const FOUNDER_BENEFITS = [
 
 const Home = () => {
   const [activeSlide, setActiveSlide] = useState(0);
-  const trendingLimit = 6;
-  const visibleTrendingIdeas = TRENDING_IDEAS.slice(0, trendingLimit);
+  const [trendingIdeas, setTrendingIdeas] = useState(FALLBACK_TRENDING_IDEAS);
+
+  useEffect(() => {
+    let active = true;
+
+    ideaApi
+      .getTrending()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setTrendingIdeas(data.slice(0, 6));
+        }
+      })
+      .catch(() => {
+        // Keep fallback trending ideas if API is offline or empty
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleTrendingIdeas = trendingIdeas.slice(0, 6);
 
   const handlePrevSlide = () => {
     setActiveSlide((prev) =>
@@ -304,7 +325,7 @@ const Home = () => {
                     {idea.category}
                   </span>
                   <span className="text-xs font-medium text-base-content/60">
-                    {idea.stage}
+                    {idea.stage || "Concept"}
                   </span>
                 </div>
 
@@ -313,7 +334,7 @@ const Home = () => {
                 </h3>
 
                 <p className="text-sm text-base-content/75 leading-relaxed">
-                  {idea.summary}
+                  {idea.summary || idea.shortDescription}
                 </p>
               </div>
 
@@ -321,11 +342,11 @@ const Home = () => {
                 <div className="flex items-center gap-3 text-xs font-medium text-base-content/70">
                   <span className="inline-flex items-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5 text-primary" />
-                    {idea.upvotes} upvotes
+                    {idea.upvotes || 0} upvotes
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MessageSquare className="w-3.5 h-3.5 text-secondary" />
-                    {idea.commentsCount}
+                    {idea.commentsCount || 0}
                   </span>
                 </div>
 
@@ -401,7 +422,10 @@ const Home = () => {
             </h2>
           </div>
 
-          <Link to="/register" className="btn btn-secondary btn-sm rounded-lg self-start sm:self-auto">
+          <Link
+            to="/register"
+            className="btn btn-secondary btn-sm rounded-lg self-start sm:self-auto"
+          >
             Join Now
           </Link>
         </div>

@@ -1,88 +1,66 @@
 import { Route, Routes } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
+import PrivateRoute from "./components/PrivateRoute";
 import Home from "./pages/Home";
+import Ideas from "./pages/Ideas";
+import IdeaDetails from "./pages/IdeaDetails";
+import AddIdea from "./pages/AddIdea";
+import MyIdeas from "./pages/MyIdeas";
+import MyInteractions from "./pages/MyInteractions";
+import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
-const RoutePlaceholder = ({ title, description }) => (
-  <div className="rounded-2xl bg-base-200 border border-base-300 p-8">
-    <h1 className="font-display text-2xl sm:text-3xl font-bold text-base-content">
-      {title}
-    </h1>
-    <p className="mt-2 text-base-content/75">{description}</p>
-  </div>
-);
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<Home />} />
-        <Route
-          path="ideas"
-          element={
-            <RoutePlaceholder
-              title="Explore Startup Ideas"
-              description="Browse community ideas, filter by category, and join validation discussions."
-            />
-          }
-        />
+        <Route path="ideas" element={<Ideas />} />
         <Route
           path="ideas/:id"
           element={
-            <RoutePlaceholder
-              title="Idea Details & Discussion"
-              description="Inspect full concept details, problem statement, and community feedback."
-            />
+            <PrivateRoute>
+              <IdeaDetails />
+            </PrivateRoute>
           }
         />
         <Route
           path="add-idea"
           element={
-            <RoutePlaceholder
-              title="Add a New Idea"
-              description="Pitch a new startup concept for community review and validation."
-            />
+            <PrivateRoute>
+              <AddIdea />
+            </PrivateRoute>
           }
         />
         <Route
           path="my-ideas"
           element={
-            <RoutePlaceholder
-              title="My Submitted Ideas"
-              description="Manage, edit, or update the ideas you have shared."
-            />
+            <PrivateRoute>
+              <MyIdeas />
+            </PrivateRoute>
           }
         />
         <Route
           path="my-interactions"
           element={
-            <RoutePlaceholder
-              title="My Interactions"
-              description="Track your comments, upvotes, and ongoing discussions."
-            />
+            <PrivateRoute>
+              <MyInteractions />
+            </PrivateRoute>
           }
         />
         <Route
           path="profile"
           element={
-            <RoutePlaceholder
-              title="Profile Management"
-              description="Update your display name, profile photo, and account preferences."
-            />
+            <PrivateRoute>
+              <Profile />
+            </PrivateRoute>
           }
         />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
-        <Route
-          path="*"
-          element={
-            <RoutePlaceholder
-              title="404 — Page Not Found"
-              description="The route you requested does not exist on IdeaVault."
-            />
-          }
-        />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );
