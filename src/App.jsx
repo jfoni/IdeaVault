@@ -1,6 +1,8 @@
 import { Route, Routes } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 const RoutePlaceholder = ({ title, description }) => (
   <div className="rounded-2xl bg-base-200 border border-base-300 p-8">
@@ -70,24 +72,8 @@ function App() {
             />
           }
         />
-        <Route
-          path="login"
-          element={
-            <RoutePlaceholder
-              title="Login to IdeaVault"
-              description="Sign in to post ideas, comment, and manage your workspace."
-            />
-          }
-        />
-        <Route
-          path="register"
-          element={
-            <RoutePlaceholder
-              title="Create an IdeaVault Account"
-              description="Join the community to pitch concepts and give constructive feedback."
-            />
-          }
-        />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
         <Route
           path="*"
           element={

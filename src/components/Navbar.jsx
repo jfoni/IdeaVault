@@ -66,6 +66,20 @@ const Navbar = ({ user = null, onLogout = () => {} }) => {
     </>
   );
 
+  const renderHumanSilhouette = () => (
+    <span className="w-full h-full rounded-full bg-primary/15 flex items-center justify-center text-primary">
+      <svg
+        className="w-5 h-5"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c0-3.314 3.582-6 8-6s8 2.686 8 6v1H4v-1z" />
+      </svg>
+    </span>
+  );
+
   return (
     <header className="sticky top-0 z-50 bg-base-100/90 backdrop-blur-md border-b border-base-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -127,18 +141,18 @@ const Navbar = ({ user = null, onLogout = () => {} }) => {
                 <button
                   type="button"
                   tabIndex={0}
-                  className="btn btn-ghost btn-circle avatar ring-2 ring-primary/30 hover:ring-primary"
+                  className="btn btn-ghost btn-circle ring-2 ring-primary/35 hover:ring-primary overflow-hidden bg-base-200 p-0.5"
                   aria-label="Open user menu"
                 >
-                  <div className="w-9 rounded-full overflow-hidden">
+                  {user?.photoURL ? (
                     <img
-                      src={
-                        user.photoURL ||
-                        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
-                      }
+                      src={user.photoURL}
                       alt={user.displayName || "User avatar"}
+                      className="w-full h-full object-cover rounded-full"
                     />
-                  </div>
+                  ) : (
+                    renderHumanSilhouette()
+                  )}
                 </button>
 
                 <ul
