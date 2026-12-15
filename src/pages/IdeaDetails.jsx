@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   ArrowLeft,
+  Bookmark,
   Edit3,
   MessageSquare,
   Send,
@@ -19,6 +20,9 @@ const IdeaDetails = () => {
   const [idea, setIdea] = useState(null);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+
   const [commentText, setCommentText] = useState("");
   const [posting, setPosting] = useState(false);
 
@@ -27,6 +31,7 @@ const IdeaDetails = () => {
 
   const loadDetails = async () => {
     setLoading(true);
+    setImgFailed(false);
     try {
       const data = await ideaApi.getById(id);
       setIdea(data);
@@ -42,6 +47,27 @@ const IdeaDetails = () => {
     loadDetails();
   }, [id]);
 
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setBookmarked(false);
+      return;
+    }
+
+    ideaApi
+      .getBookmarks()
+      .then((list) => {
+        if (active && Array.isArray(list)) {
+          setBookmarked(list.some((item) => item._id === id));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [id, user]);
+
   const handleUpvote = async () => {
     try {
       const updated = await ideaApi.upvote(id);
@@ -49,6 +75,18 @@ const IdeaDetails = () => {
       toast.success("Upvoted idea");
     } catch (err) {
       toast.error(err.message || "Could not upvote");
+    }
+  };
+
+  const handleToggleBookmark = async () => {
+    try {
+      const res = await ideaApi.toggleBookmark(id);
+      setBookmarked(Boolean(res.bookmarked));
+      toast.success(
+        res.bookmarked ? "Saved to bookmarks" : "Removed from bookmarks"
+      );
+    } catch (err) {
+      toast.error(err.message || "Could not update bookmark");
     }
   };
 
@@ -63,7 +101,10 @@ const IdeaDetails = () => {
         userEmail: user?.email || "",
       });
       setComments((prev) => [created, ...prev]);
-      setIdea((prev) => ({ ...prev, commentsCount: (prev.commentsCount || 0) + 1 }));
+      setIdea((prev) => ({
+        ...prev,
+        commentsCount: (prev.commentsCount || 0) + 1,
+      }));
       setCommentText("");
       toast.success("Comment added");
     } catch (err) {
@@ -98,7 +139,7 @@ const IdeaDetails = () => {
 
   const handleDeleteComment = async (commentId) => {
     try {
-      await ideaApi.deleteComment(commentId, user?.email || "");
+      await ideaApi.deleteComment(commentId);
       setComments((prev) => prev.filter((c) => c._id !== commentId));
       setIdea((prev) => ({
         ...prev,
@@ -137,11 +178,12 @@ const IdeaDetails = () => {
       </Link>
 
       <article className="rounded-3xl bg-base-200 border border-base-300 overflow-hidden">
-        {idea.imageURL && (
+        {idea.imageURL && !imgFailed && (
           <div className="h-64 sm:h-80 w-full overflow-hidden bg-base-300">
             <img
               src={idea.imageURL}
               alt={idea.title}
+              onError={() => setImgFailed(true)}
               className="w-full h-full object-cover"
             />
           </div>
@@ -150,10 +192,15 @@ const IdeaDetails = () => {
         <div className="p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="badge badge-primary badge-soft">{idea.category}</span>
-              {idea.estimatedBudget !== null && idea.estimatedBudget !== undefined && (
-                <span className="badge badge-outline">Budget: ${idea.estimatedBudget}</span>
-              )}
+              <span className="badge badge-primary badge-soft">
+                {idea.category}
+              </span>
+              {idea.estimatedBudget !== null &&
+                idea.estimatedBudget !== undefined && (
+                  <span className="badge badge-outline">
+                    Budget: ${idea.estimatedBudget}
+                  </span>
+                )}
             </div>
             <span className="text-xs text-base-content/65">
               By {idea.authorName || "Builder"}
@@ -183,7 +230,9 @@ const IdeaDetails = () => {
                 <h3 className="font-display text-sm font-bold text-primary">
                   Problem Statement
                 </h3>
-                <p className="text-sm text-base-content/75">{idea.problemStatement}</p>
+                <p className="text-sm text-base-content/75">
+                  {idea.problemStatement}
+                </p>
               </div>
             )}
 
@@ -192,14 +241,18 @@ const IdeaDetails = () => {
                 <h3 className="font-display text-sm font-bold text-secondary">
                   Proposed Solution
                 </h3>
-                <p className="text-sm text-base-content/75">{idea.proposedSolution}</p>
+                <p className="text-sm text-base-content/75">
+                  {idea.proposedSolution}
+                </p>
               </div>
             )}
           </div>
 
           {idea.targetAudience && (
             <p className="text-sm text-base-content/75">
-              <span className="font-semibold text-base-content">Target Audience:</span>{" "}
+              <span className="font-semibold text-base-content">
+                Target Audience:
+              </span>{" "}
               {idea.targetAudience}
             </p>
           )}
@@ -214,15 +267,32 @@ const IdeaDetails = () => {
             </div>
           )}
 
-          <div className="pt-4 border-t border-base-300 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={handleUpvote}
-              className="btn btn-primary btn-sm rounded-xl gap-2"
-            >
-              <ThumbsUp className="w-4 h-4" />
-              <span>Upvote ({idea.upvotes || 0})</span>
-            </button>
+          <div className="pt-4 border-t border-base-300 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleUpvote}
+                className="btn btn-primary btn-sm rounded-xl gap-2"
+              >
+                <ThumbsUp className="w-4 h-4" />
+                <span>Upvote ({idea.upvotes || 0})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleBookmark}
+                className={`btn btn-sm rounded-xl gap-2 ${
+                  bookmarked
+                    ? "btn-secondary"
+                    : "btn-outline border-base-300"
+                }`}
+              >
+                <Bookmark
+                  className={`w-4 h-4 ${bookmarked ? "fill-current" : ""}`}
+                />
+                <span>{bookmarked ? "Bookmarked" : "Bookmark"}</span>
+              </button>
+            </div>
 
             <span className="inline-flex items-center gap-1.5 text-sm text-base-content/70">
               <MessageSquare className="w-4 h-4" />
@@ -238,7 +308,10 @@ const IdeaDetails = () => {
           Feedback &amp; Comments ({comments.length})
         </h2>
 
-        <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-3">
+        <form
+          onSubmit={handleAddComment}
+          className="flex flex-col sm:flex-row gap-3"
+        >
           <input
             type="text"
             required
