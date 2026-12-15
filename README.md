@@ -1,16 +1,50 @@
-# React + Vite
+# IdeaVault – Startup Idea Sharing Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+IdeaVault is a website where people can share their startup ideas and explore ideas shared by others. Users can also comment on ideas and share their thoughts.
 
-Currently, two official plugins are available:
+## Live Website
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+[Add Your Live Website Link Here]
 
-## React Compiler
+## Main Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Users can create an account and log in using email or Google.
+- Users can explore different startup ideas.
+- Users can add their own startup ideas.
+- Users can view full details of any idea.
+- Users can comment on ideas and manage their own comments.
+- Users can update or delete their own ideas.
+- Users can search ideas by title and filter them by category.
+- Users can manage their profile.
+- Users can switch between dark and light themes.
+- The website works on mobile, tablet, and desktop devices.
 
-## Expanding the ESLint configuration
+## Technologies Used
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- Tailwind CSS
+- React Router
+- Firebase Authentication
+- Axios
+- [Add other libraries you used]
+
+## Installation
+
+1. Clone the repository.
+2. Open the project folder.
+3. Install the required packages:
+
+```bash
+npm install
+```
+
+4. Create a `.env.local` file and add your Firebase configuration.
+5. Start the development server:
+
+```bash
+npm run dev
+```
+
+## Purpose
+
+The main purpose of IdeaVault is to help people share their creative ideas, get feedback, and connect with others who are interested in startups and innovation.
